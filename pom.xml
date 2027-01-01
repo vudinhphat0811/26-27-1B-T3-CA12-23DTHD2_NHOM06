@@ -16,6 +16,16 @@
         <artifactId>javafx-fxml</artifactId>
         <version>21.0.2</version>
     </dependency>
+    <dependency>
+        <groupId>org.pcap4j</groupId>
+        <artifactId>pcap4j-core</artifactId>
+        <version>1.8.2</version>
+    </dependency>
+    <dependency>
+        <groupId>org.pcap4j</groupId>
+        <artifactId>pcap4j-packetfactory-static</artifactId>
+        <version>1.8.2</version>
+    </dependency>
 </dependencies>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
