@@ -2,29 +2,69 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.MainController">
+<BorderPane prefHeight="640.0" prefWidth="960.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.MainController">
     <top>
         <HBox alignment="CENTER_LEFT" spacing="10.0">
             <padding>
                 <Insets bottom="10.0" left="12.0" right="12.0" top="10.0" />
             </padding>
             <Label text="Target Host:" />
-            <TextField fx:id="hostField" prefWidth="260.0" promptText="127.0.0.1" text="127.0.0.1" />
+            <TextField fx:id="hostField" prefWidth="260.0" promptText="127.0.0.1 or LAN IP" text="127.0.0.1" />
             <Label fx:id="statusLabel" text="Ready" />
         </HBox>
     </top>
 
     <center>
         <TabPane tabClosingPolicy="UNAVAILABLE">
+            <Tab text="Port Scanner">
+                <VBox spacing="10.0">
+                    <padding>
+                        <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
+                    </padding>
+                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                        <Label text="Start Port:" />
+                        <TextField fx:id="startPortField" prefWidth="75.0" text="1" />
+                        <Label text="End Port:" />
+                        <TextField fx:id="endPortField" prefWidth="75.0" text="1024" />
+                        <Label text="Timeout (ms):" />
+                        <TextField fx:id="timeoutField" prefWidth="75.0" promptText="300-1000" text="500" />
+                        <Button fx:id="scanButton" onAction="#handlePortScan" text="Start Scan" />
+                        <Button fx:id="stopScanButton" disable="true" onAction="#handleStopPortScan" text="Stop" />
+                        <CheckBox fx:id="openOnlyCheckBox" text="Show OPEN only" />
+                    </HBox>
+
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <ProgressBar fx:id="scanProgressBar" prefWidth="360.0" progress="0.0" />
+                        <Label fx:id="scanProgressLabel" text="0 / 0 ports" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="exportCsvButton" onAction="#handleExportCsv" text="Export CSV" />
+                        <Button fx:id="exportJsonButton" onAction="#handleExportJson" text="Export JSON" />
+                    </HBox>
+
+                    <TableView fx:id="scanTableView" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="portColumn" prefWidth="90.0" text="Port" />
+                            <TableColumn fx:id="statusColumn" prefWidth="120.0" text="Status" />
+                            <TableColumn fx:id="bannerColumn" prefWidth="690.0" text="Banner" />
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+
             <Tab text="Ping">
                 <VBox spacing="10.0">
                     <padding>
@@ -34,22 +74,6 @@
                         <Button fx:id="pingStartButton" onAction="#handlePing" text="Start Ping" />
                     </HBox>
                     <TextArea fx:id="pingOutputArea" editable="false" promptText="Ping output..." VBox.vgrow="ALWAYS" />
-                </VBox>
-            </Tab>
-
-            <Tab text="Port Scanner">
-                <VBox spacing="10.0">
-                    <padding>
-                        <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
-                    </padding>
-                    <HBox alignment="CENTER_LEFT" spacing="8.0">
-                        <Label text="Start Port:" />
-                        <TextField fx:id="startPortField" prefWidth="80.0" text="1" />
-                        <Label text="End Port:" />
-                        <TextField fx:id="endPortField" prefWidth="80.0" text="1024" />
-                        <Button fx:id="scanButton" onAction="#handlePortScan" text="Scan Ports" />
-                    </HBox>
-                    <TextArea fx:id="scanOutputArea" editable="false" promptText="Port scan results..." VBox.vgrow="ALWAYS" />
                 </VBox>
             </Tab>
 
