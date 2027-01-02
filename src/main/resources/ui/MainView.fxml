@@ -9,21 +9,20 @@
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="640.0" prefWidth="960.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.MainController">
+<BorderPane prefHeight="660.0" prefWidth="980.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="ui.MainController">
     <top>
         <HBox alignment="CENTER_LEFT" spacing="10.0">
             <padding>
                 <Insets bottom="10.0" left="12.0" right="12.0" top="10.0" />
             </padding>
             <Label text="Target Host:" />
-            <TextField fx:id="hostField" prefWidth="260.0" promptText="127.0.0.1 or LAN IP" text="127.0.0.1" />
+            <TextField fx:id="hostField" prefWidth="260.0" promptText="127.0.0.1, LAN IP, or hostname" text="127.0.0.1" />
             <Label fx:id="statusLabel" text="Ready" />
         </HBox>
     </top>
@@ -59,7 +58,7 @@
                         <columns>
                             <TableColumn fx:id="portColumn" prefWidth="90.0" text="Port" />
                             <TableColumn fx:id="statusColumn" prefWidth="120.0" text="Status" />
-                            <TableColumn fx:id="bannerColumn" prefWidth="690.0" text="Banner" />
+                            <TableColumn fx:id="bannerColumn" prefWidth="710.0" text="Banner" />
                         </columns>
                     </TableView>
                 </VBox>
@@ -70,10 +69,27 @@
                     <padding>
                         <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
                     </padding>
-                    <HBox spacing="8.0">
+                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                        <Label text="Count:" />
+                        <TextField fx:id="pingCountField" prefWidth="70.0" text="10" />
+                        <Label text="Timeout (ms):" />
+                        <TextField fx:id="pingTimeoutField" prefWidth="80.0" text="1000" />
                         <Button fx:id="pingStartButton" onAction="#handlePing" text="Start Ping" />
+                        <Button fx:id="pingStopButton" disable="true" onAction="#handleStopPing" text="Stop" />
                     </HBox>
-                    <TextArea fx:id="pingOutputArea" editable="false" promptText="Ping output..." VBox.vgrow="ALWAYS" />
+
+                    <Label fx:id="pingSummaryLabel" text="Sent: 0 | Received: 0 | Loss: 0.0% | Min/Avg/Max: - / - / - ms | Jitter: - ms" />
+
+                    <TableView fx:id="pingTableView" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="pingSeqColumn" prefWidth="70.0" text="Seq" />
+                            <TableColumn fx:id="pingTargetColumn" prefWidth="160.0" text="Target IP" />
+                            <TableColumn fx:id="pingRttColumn" prefWidth="110.0" text="RTT (ms)" />
+                            <TableColumn fx:id="pingTtlColumn" prefWidth="80.0" text="TTL" />
+                            <TableColumn fx:id="pingStatusColumn" prefWidth="110.0" text="Status" />
+                            <TableColumn fx:id="pingTimeColumn" prefWidth="280.0" text="Timestamp" />
+                        </columns>
+                    </TableView>
                 </VBox>
             </Tab>
 
@@ -82,8 +98,24 @@
                     <padding>
                         <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
                     </padding>
-                    <Button fx:id="traceButton" onAction="#handleTraceroute" text="Run Traceroute" />
-                    <TextArea fx:id="traceOutputArea" editable="false" promptText="Traceroute output..." VBox.vgrow="ALWAYS" />
+                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                        <Label text="Max Hops:" />
+                        <TextField fx:id="maxHopsField" prefWidth="70.0" text="30" />
+                        <Label text="Timeout (ms):" />
+                        <TextField fx:id="traceTimeoutField" prefWidth="80.0" text="1500" />
+                        <Button fx:id="traceButton" onAction="#handleTraceroute" text="Run Traceroute" />
+                        <Button fx:id="traceStopButton" disable="true" onAction="#handleStopTraceroute" text="Stop" />
+                    </HBox>
+
+                    <TableView fx:id="traceTableView" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="hopTtlColumn" prefWidth="80.0" text="Hop" />
+                            <TableColumn fx:id="hopIpColumn" prefWidth="160.0" text="IP Address" />
+                            <TableColumn fx:id="hopHostnameColumn" prefWidth="390.0" text="Hostname (PTR)" />
+                            <TableColumn fx:id="hopRttColumn" prefWidth="110.0" text="RTT (ms)" />
+                            <TableColumn fx:id="hopStatusColumn" prefWidth="110.0" text="Status" />
+                        </columns>
+                    </TableView>
                 </VBox>
             </Tab>
 
@@ -92,8 +124,22 @@
                     <padding>
                         <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
                     </padding>
-                    <Button fx:id="refreshInfoButton" onAction="#handleRefreshNetworkInfo" text="Refresh Info" />
-                    <TextArea fx:id="networkInfoArea" editable="false" promptText="Local network interfaces..." VBox.vgrow="ALWAYS" />
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <Button fx:id="refreshInfoButton" onAction="#handleRefreshNetworkInfo" text="Refresh Interfaces" />
+                        <Button fx:id="dnsLookupButton" onAction="#handleDnsLookup" text="Resolve Target DNS" />
+                        <Label fx:id="gatewayInfoLabel" text="Default Gateway: -" />
+                    </HBox>
+
+                    <Label fx:id="dnsResultLabel" text="DNS Lookup: -" />
+
+                    <TableView fx:id="nicTableView" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="nicNameColumn" prefWidth="130.0" text="Interface" />
+                            <TableColumn fx:id="nicDisplayColumn" prefWidth="330.0" text="Display Name" />
+                            <TableColumn fx:id="nicIpColumn" prefWidth="180.0" text="IPv4" />
+                            <TableColumn fx:id="nicMacColumn" prefWidth="200.0" text="MAC Address" />
+                        </columns>
+                    </TableView>
                 </VBox>
             </Tab>
         </TabPane>
